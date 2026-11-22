@@ -18,8 +18,6 @@ import com.asterdoc.app.ui.faq.FaqActivity;
 import com.asterdoc.app.util.BrandedToast;
 import com.asterdoc.app.util.LocaleHelper;
 import com.google.android.material.button.MaterialButton;
-import com.google.android.ump.ConsentInformation;
-import com.google.android.ump.UserMessagingPlatform;
 
 import java.io.File;
 import java.util.Locale;
@@ -49,28 +47,8 @@ public class SettingsFragment extends Fragment {
 
         View llPrivacyOptions = view.findViewById(R.id.llPrivacyOptionsSetting);
         View dividerPrivacyOptions = view.findViewById(R.id.dividerPrivacyOptions);
-        if (llPrivacyOptions != null && dividerPrivacyOptions != null) {
-            try {
-                ConsentInformation consentInfo = UserMessagingPlatform.getConsentInformation(requireContext());
-                if (consentInfo.getPrivacyOptionsRequirementStatus() == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED) {
-                    llPrivacyOptions.setVisibility(View.VISIBLE);
-                    dividerPrivacyOptions.setVisibility(View.VISIBLE);
-                    llPrivacyOptions.setOnClickListener(v -> {
-                        UserMessagingPlatform.showPrivacyOptionsForm(requireActivity(), formError -> {
-                            if (formError != null) {
-                                BrandedToast.show(requireContext(), "Error showing privacy options: " + formError.getMessage());
-                            }
-                        });
-                    });
-                } else {
-                    llPrivacyOptions.setVisibility(View.GONE);
-                    dividerPrivacyOptions.setVisibility(View.GONE);
-                }
-            } catch (Exception ignored) {
-                llPrivacyOptions.setVisibility(View.GONE);
-                dividerPrivacyOptions.setVisibility(View.GONE);
-            }
-        }
+        if (llPrivacyOptions != null) llPrivacyOptions.setVisibility(View.GONE);
+        if (dividerPrivacyOptions != null) dividerPrivacyOptions.setVisibility(View.GONE);
 
         return view;
     }

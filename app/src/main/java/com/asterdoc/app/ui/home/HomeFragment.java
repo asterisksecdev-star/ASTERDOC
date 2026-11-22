@@ -125,19 +125,6 @@ public class HomeFragment extends Fragment implements ToolAdapter.OnToolClickLis
 
         updateCategoryCards();
 
-        View nativeContainer1 = view.findViewById(R.id.nativeAdContainerHome1);
-        if (nativeContainer1 != null) {
-            com.asterdoc.app.ads.AdManager.loadNativeAd(requireContext(), (ViewGroup) nativeContainer1);
-        }
-        View nativeContainer2 = view.findViewById(R.id.nativeAdContainerHome2);
-        if (nativeContainer2 != null) {
-            com.asterdoc.app.ads.AdManager.loadNativeAd(requireContext(), (ViewGroup) nativeContainer2);
-        }
-        View nativeContainer3 = view.findViewById(R.id.nativeAdContainerHome3);
-        if (nativeContainer3 != null) {
-            com.asterdoc.app.ads.AdManager.loadNativeAd(requireContext(), (ViewGroup) nativeContainer3);
-        }
-
         return view;
     }
 
@@ -400,11 +387,7 @@ public class HomeFragment extends Fragment implements ToolAdapter.OnToolClickLis
             }
         };
 
-        if ("WORD_PDF".equals(toolType) || "SIGN".equals(toolType) || "EXCEL_PDF".equals(toolType) || "MERGE".equals(toolType) || "ARRANGE".equals(toolType)) {
-            com.asterdoc.app.ads.AdManager.showInterstitial(requireActivity(), item.getTitle(), launchTool);
-        } else {
-            launchTool.run();
-        }
+        launchTool.run();
     }
 }
 

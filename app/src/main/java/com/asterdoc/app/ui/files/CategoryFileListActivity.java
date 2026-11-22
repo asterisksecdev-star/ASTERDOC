@@ -65,8 +65,18 @@ public class CategoryFileListActivity extends AppCompatActivity implements Docum
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        androidx.activity.EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_category_file_list);
+
+        View rootView = findViewById(R.id.layoutCategoryRoot);
+        if (rootView != null) {
+            androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(rootView, (v, windowInsets) -> {
+                androidx.core.graphics.Insets insets = windowInsets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars());
+                v.setPadding(insets.left, insets.top, insets.right, insets.bottom);
+                return windowInsets;
+            });
+        }
 
         repository = DocumentRepository.getInstance(this);
         repository.addListener(this::loadCategoryDocuments);
@@ -77,7 +87,6 @@ public class CategoryFileListActivity extends AppCompatActivity implements Docum
 
         initViews();
         loadCategoryDocuments();
-        com.asterdoc.app.ads.AdManager.loadBannerAd(this, findViewById(R.id.adContainerCategory));
     }
 
     @Override

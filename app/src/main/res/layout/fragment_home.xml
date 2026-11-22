@@ -544,12 +544,6 @@
                 android:nestedScrollingEnabled="false"
                 android:paddingHorizontal="10dp" />
 
-            <!-- Native Ad 1 -->
-            <FrameLayout
-                android:id="@+id/nativeAdContainerHome1"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_margin="12dp" />
 
             <!-- Editing Tools Category -->
             <TextView
@@ -571,12 +565,6 @@
                 android:nestedScrollingEnabled="false"
                 android:paddingHorizontal="10dp" />
 
-            <!-- Native Ad 2 -->
-            <FrameLayout
-                android:id="@+id/nativeAdContainerHome2"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_margin="12dp" />
 
             <!-- Scanning Tools Category -->
             <TextView
@@ -598,12 +586,6 @@
                 android:nestedScrollingEnabled="false"
                 android:paddingHorizontal="10dp" />
 
-            <!-- Native Ad 3 -->
-            <FrameLayout
-                android:id="@+id/nativeAdContainerHome3"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_margin="12dp" />
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

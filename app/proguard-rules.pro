@@ -16,3 +16,7 @@
 -dontwarn org.apache.xmlbeans.XmlOptions
 -dontwarn org.apache.xmlbeans.XmlString
 -dontwarn org.apache.xmlbeans.impl.common.SystemCache
+
+# Gson serialization: preserve DocumentItem field names through R8 minification
+-keepclassmembers class com.asterdoc.app.data.DocumentItem { *; }
+-keepclassmembers class com.asterdoc.app.billing.BillingManager$UserTier { *; }

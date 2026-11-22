@@ -47,6 +47,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        androidx.activity.EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
 
         SharedPreferences prefs = getSharedPreferences(OnboardingActivity.PREF_ONBOARDING, Context.MODE_PRIVATE);
@@ -69,7 +70,11 @@ public class MainActivity extends AppCompatActivity {
 
         setContentView(R.layout.activity_main);
 
-        com.asterdoc.app.ads.AdManager.loadBannerAd(this, findViewById(R.id.adContainerMain));
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, windowInsets) -> {
+            androidx.core.graphics.Insets insets = windowInsets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars());
+            v.setPadding(insets.left, insets.top, insets.right, 0);
+            return windowInsets;
+        });
 
         BottomNavigationView bottomNav = findViewById(R.id.bottomNavigationView);
 

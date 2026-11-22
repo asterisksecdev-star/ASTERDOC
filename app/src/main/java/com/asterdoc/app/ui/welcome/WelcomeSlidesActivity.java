@@ -32,11 +32,21 @@ public class WelcomeSlidesActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        androidx.activity.EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
 
         authManager = AuthManager.getInstance(this);
 
         setContentView(R.layout.activity_welcome_slides);
+
+        android.view.View rootView = findViewById(R.id.layoutWelcomeSlidesRoot);
+        if (rootView != null) {
+            androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(rootView, (v, windowInsets) -> {
+                androidx.core.graphics.Insets insets = windowInsets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars());
+                v.setPadding(insets.left, insets.top, insets.right, insets.bottom);
+                return windowInsets;
+            });
+        }
 
         userName = getIntent().getStringExtra("USER_NAME");
         if (userName == null || userName.trim().isEmpty()) {

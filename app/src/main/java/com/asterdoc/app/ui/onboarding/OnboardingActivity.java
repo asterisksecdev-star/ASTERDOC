@@ -31,6 +31,7 @@ public class OnboardingActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        androidx.activity.EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
 
         SharedPreferences prefs = getSharedPreferences(PREF_ONBOARDING, MODE_PRIVATE);
@@ -40,6 +41,15 @@ public class OnboardingActivity extends AppCompatActivity {
         }
 
         setContentView(R.layout.activity_onboarding);
+
+        android.view.View rootView = findViewById(R.id.layoutOnboardingRoot);
+        if (rootView != null) {
+            androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(rootView, (v, windowInsets) -> {
+                androidx.core.graphics.Insets insets = windowInsets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars());
+                v.setPadding(insets.left, insets.top, insets.right, insets.bottom);
+                return windowInsets;
+            });
+        }
 
         tvTitle = findViewById(R.id.tvOnboardingTitle);
         tvDesc = findViewById(R.id.tvOnboardingDesc);

@@ -6,7 +6,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CheckBox;
-import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -15,7 +14,6 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.asterdoc.app.R;
-import com.asterdoc.app.ads.AdManager;
 import com.asterdoc.app.data.DocumentItem;
 import com.google.android.material.card.MaterialCardView;
 
@@ -37,8 +35,6 @@ public class DocumentAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
     }
 
     private static final int TYPE_FILE = 0;
-    private static final int TYPE_NATIVE_AD = 1;
-    private static final int AD_INSERTION_POSITION = 3;
 
     private List<DocumentItem> items;
     private final OnDocumentClickListener listener;
@@ -60,13 +56,6 @@ public class DocumentAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
     private String getKey(DocumentItem item) {
         if (item == null) return "";
         return item.getId() != null ? item.getId() : (item.getPath() != null ? item.getPath() : item.getName());
-    }
-
-    private int getItemIndex(int position) {
-        if (items != null && items.size() >= AD_INSERTION_POSITION && position > AD_INSERTION_POSITION) {
-            return position - 1;
-        }
-        return position;
     }
 
     public void updateData(List<DocumentItem> newItems) {
@@ -156,25 +145,14 @@ public class DocumentAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
 
     @Override
     public int getItemViewType(int position) {
-        if (!isTrashMode && items != null && items.size() >= AD_INSERTION_POSITION && position == AD_INSERTION_POSITION) {
-            return TYPE_NATIVE_AD;
-        }
         return TYPE_FILE;
     }
 
     @NonNull
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        if (viewType == TYPE_NATIVE_AD) {
-            FrameLayout frameLayout = new FrameLayout(parent.getContext());
-            frameLayout.setLayoutParams(new ViewGroup.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT));
-            return new AdViewHolder(frameLayout);
-        } else {
-            View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_document, parent, false);
-            return new ViewHolder(view);
-        }
+        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_document, parent, false);
+        return new ViewHolder(view);
     }
 
     public static String getRelativeTime(long timeMillis) {
@@ -193,18 +171,10 @@ public class DocumentAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
 
     @Override
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder rawHolder, int position) {
-        if (getItemViewType(position) == TYPE_NATIVE_AD) {
-            AdViewHolder adHolder = (AdViewHolder) rawHolder;
-            ViewGroup container = (ViewGroup) adHolder.itemView;
-            AdManager.loadNativeAd(container.getContext(), container);
-            return;
-        }
-
         ViewHolder holder = (ViewHolder) rawHolder;
-        int itemIndex = getItemIndex(position);
-        if (items == null || itemIndex < 0 || itemIndex >= items.size()) return;
+        if (items == null || position < 0 || position >= items.size()) return;
 
-        DocumentItem item = items.get(itemIndex);
+        DocumentItem item = items.get(position);
         holder.tvName.setText(item.getName());
         String details = getRelativeTime(item.getDate()) + "  " + item.getFormattedSize();
         holder.tvDetails.setText(details);
@@ -292,17 +262,8 @@ public class DocumentAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
 
     @Override
     public int getItemCount() {
-        if (items == null || items.isEmpty()) return 0;
-        if (!isTrashMode && items.size() >= AD_INSERTION_POSITION) {
-            return items.size() + 1;
-        }
+        if (items == null) return 0;
         return items.size();
-    }
-
-    static class AdViewHolder extends RecyclerView.ViewHolder {
-        AdViewHolder(View itemView) {
-            super(itemView);
-        }
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {

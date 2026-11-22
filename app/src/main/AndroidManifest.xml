@@ -10,15 +10,6 @@
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
 
-    <queries>
-        <intent>
-            <action android:name="com.google.android.gms.ads.service.START" />
-        </intent>
-        <intent>
-            <action android:name="com.google.android.gms.ads.service.CACHE" />
-        </intent>
-    </queries>
-
     <application
         android:name=".AsterDocApplication"
         android:allowBackup="true"
@@ -29,11 +20,6 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.ASTERDOC">
-
-        <!-- Sample AdMob App ID for testing -->
-        <meta-data
-            android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713" />
 
         <activity
             android:name=".MainActivity"
@@ -60,6 +46,13 @@
             android:name=".ui.onboarding.OnboardingActivity"
             android:exported="false"
             android:theme="@style/Theme.ASTERDOC" />
+
+        <activity
+            android:name=".ui.splash.SplashActivity"
+            android:exported="false"
+            android:theme="@style/Theme.ASTERDOC">
+            <!-- LAUNCHER intent moved to SplashActivity for proper splash flow -->
+        </activity>
 
         <activity
             android:name=".ui.auth.AuthActivity"
@@ -133,17 +126,20 @@
         <activity
             android:name=".ui.files.CategoryFileListActivity"
             android:exported="false"
-            android:theme="@style/Theme.ASTERDOC" />
+            android:theme="@style/Theme.ASTERDOC"
+            android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".ui.tools.ToolActionActivity"
             android:exported="false"
-            android:theme="@style/Theme.ASTERDOC" />
+            android:theme="@style/Theme.ASTERDOC"
+            android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".ui.tools.sign.SignatureEditorActivity"
             android:exported="false"
-            android:theme="@style/Theme.ASTERDOC" />
+            android:theme="@style/Theme.ASTERDOC"
+            android:windowSoftInputMode="adjustResize" />
 
         <activity
             android:name=".ui.tools.arranger.PdfArrangerActivity"
@@ -162,6 +158,7 @@
 
         <service
             android:name=".auth.AppLockService"
+            android:exported="false"
             android:stopWithTask="false" />
 
         <provider

@@ -15,13 +15,8 @@ android {
         applicationId = "com.asterdoc.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 24
+        versionCode = 26
         versionName = "1.0"
-
-        // Google test ad-unit IDs — replace with your own before production
-        buildConfigField("String", "ADMOB_INTERSTITIAL_AD_UNIT_ID", "\"ca-app-pub-3940256099942544/1033173712\"")
-        buildConfigField("String", "ADMOB_BANNER_AD_UNIT_ID", "\"ca-app-pub-3940256099942544/6300978111\"")
-        buildConfigField("String", "ADMOB_NATIVE_AD_UNIT_ID", "\"ca-app-pub-3940256099942544/2247696110\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -86,7 +81,6 @@ dependencies {
     implementation(libs.camerax.camera2)
     implementation(libs.camerax.lifecycle)
     implementation(libs.camerax.view)
-    implementation(libs.play.services.ads)
     implementation(libs.mlkit.text.recognition)
 
     implementation("org.apache.poi:poi:3.17")
