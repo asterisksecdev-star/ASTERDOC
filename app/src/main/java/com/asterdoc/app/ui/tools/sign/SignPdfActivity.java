@@ -15,8 +15,10 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.asterdoc.app.R;
+import com.asterdoc.app.ads.AdManager;
 import com.asterdoc.app.util.BrandedToast;
 import com.asterdoc.app.util.LocaleHelper;
+import com.google.android.gms.ads.AdView;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 
@@ -37,6 +39,7 @@ public class SignPdfActivity extends AppCompatActivity {
     private TextView tvChosenSigName;
     private ImageView ivSignaturePreview;
     private MaterialButton btnContinueToEditor;
+    private AdView bannerAdView;
 
     private final ActivityResultLauncher<Intent> pdfPickerLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
@@ -128,6 +131,29 @@ public class SignPdfActivity extends AppCompatActivity {
                 updateContinueButtonState();
             }
         }
+
+        bannerAdView = AdManager.loadBannerAd(this, findViewById(R.id.adContainer));
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        AdManager.pauseAd(bannerAdView);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        AdManager.resumeAd(bannerAdView);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (bannerAdView != null) {
+            AdManager.destroyAd(bannerAdView);
+            bannerAdView = null;
+        }
+        super.onDestroy();
     }
 
     private void updateContinueButtonState() {

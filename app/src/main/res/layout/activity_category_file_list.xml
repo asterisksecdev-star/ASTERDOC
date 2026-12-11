@@ -192,6 +192,11 @@
         android:textSize="16sp"
         android:visibility="gone" />
 
-
+    <FrameLayout
+        android:id="@+id/adContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:visibility="gone" />
 
 </LinearLayout>

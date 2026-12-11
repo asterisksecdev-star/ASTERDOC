@@ -137,7 +137,7 @@ public class FilesFragment extends Fragment implements DocumentAdapter.OnDocumen
                 type = "WORD";
             } else if (lower.endsWith(".xlsx") || lower.endsWith(".xls") || lower.endsWith(".csv")) {
                 type = "EXCEL";
-            } else if (lower.endsWith(".txt") || lower.endsWith(".log") || lower.endsWith(".md") || lower.endsWith(".xml") || lower.endsWith(".json")) {
+            } else if (lower.endsWith(".txt") || lower.endsWith(".html") || lower.endsWith(".htm") || lower.endsWith(".log") || lower.endsWith(".md") || lower.endsWith(".xml") || lower.endsWith(".json")) {
                 type = "TXT";
             }
 
@@ -309,7 +309,7 @@ public class FilesFragment extends Fragment implements DocumentAdapter.OnDocumen
             case 4:
                 for (DocumentItem item : allDocs) {
                     String name = item.getName() != null ? item.getName().toLowerCase() : "";
-                    if ("TXT".equalsIgnoreCase(item.getType()) || name.endsWith(".txt") || name.endsWith(".log") || name.endsWith(".md")) filtered.add(item);
+                    if ("TXT".equalsIgnoreCase(item.getType()) || name.endsWith(".txt") || name.endsWith(".html") || name.endsWith(".htm") || name.endsWith(".log") || name.endsWith(".md") || name.endsWith(".json") || name.endsWith(".xml")) filtered.add(item);
                 }
                 return filtered;
             case 0:
@@ -531,34 +531,9 @@ public class FilesFragment extends Fragment implements DocumentAdapter.OnDocumen
             return;
         }
 
-        if (name.endsWith(".docx") || name.endsWith(".doc") || name.endsWith(".rtf") || name.endsWith(".odt") ||
-            name.endsWith(".txt") || name.endsWith(".log") || name.endsWith(".json") || name.endsWith(".xml") || name.endsWith(".md") || name.endsWith(".html")) {
-            BrandedToast.show(requireContext(), getString(R.string.msg_prep_doc_view));
-            final File targetFile = file;
-            Executors.newSingleThreadExecutor().execute(() -> {
-                File viewableFile = targetFile;
-                try {
-                    if (name.endsWith(".docx") || name.endsWith(".doc") || name.endsWith(".rtf") || name.endsWith(".odt")) {
-                        viewableFile = PdfProcessor.wordToPdf(requireContext(), targetFile, targetFile.getName().replaceFirst("\\.[^.]+$", "") + "_view.pdf");
-                    } else {
-                        viewableFile = PdfProcessor.textToPdf(requireContext(), targetFile, targetFile.getName().replaceFirst("\\.[^.]+$", "") + "_view.pdf");
-                    }
-                } catch (Exception ignored) {}
-
-                final File finalViewable = viewableFile;
-                if (isAdded()) {
-                    requireActivity().runOnUiThread(() -> {
-                        Intent intent = new Intent(requireContext(), PdfViewerActivity.class);
-                        intent.putExtra("FILE_PATH", finalViewable.getAbsolutePath());
-                        startActivity(intent);
-                    });
-                }
-            });
-        } else {
-            Intent intent = new Intent(requireContext(), PdfViewerActivity.class);
-            intent.putExtra("FILE_PATH", file.getAbsolutePath());
-            startActivity(intent);
-        }
+        Intent intent = new Intent(requireContext(), PdfViewerActivity.class);
+        intent.putExtra("FILE_PATH", file.getAbsolutePath());
+        startActivity(intent);
     }
 
     private void shareDocument(DocumentItem item) {

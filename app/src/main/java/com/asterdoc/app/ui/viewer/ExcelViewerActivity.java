@@ -33,10 +33,12 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.asterdoc.app.R;
+import com.asterdoc.app.ads.AdManager;
 import com.asterdoc.app.data.DocumentItem;
 import com.asterdoc.app.data.DocumentRepository;
 import com.asterdoc.app.pdf.PdfProcessor;
 import com.asterdoc.app.util.LocaleHelper;
+import com.google.android.gms.ads.AdView;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 
@@ -67,6 +69,7 @@ public class ExcelViewerActivity extends AppCompatActivity {
 
     private float scaleFactor = 1.15f;
     private ScaleGestureDetector scaleGestureDetector;
+    private AdView bannerAdView;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -159,6 +162,8 @@ public class ExcelViewerActivity extends AppCompatActivity {
         });
 
         setFullscreenMode(true);
+
+        bannerAdView = AdManager.loadBannerAd(this, findViewById(R.id.adContainer));
     }
 
     private void loadSpreadsheetData() {
@@ -628,6 +633,27 @@ public class ExcelViewerActivity extends AppCompatActivity {
             index = (index / 26) - 1;
         }
         return sb.toString();
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        AdManager.pauseAd(bannerAdView);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        AdManager.resumeAd(bannerAdView);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (bannerAdView != null) {
+            AdManager.destroyAd(bannerAdView);
+            bannerAdView = null;
+        }
+        super.onDestroy();
     }
 
     @Override

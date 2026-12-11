@@ -65,7 +65,7 @@ public class PdfPageAdapter extends RecyclerView.Adapter<PdfPageAdapter.PageView
             for (int i = 0; i < getItemCount(); i++) {
                 RecyclerView.ViewHolder vh = recyclerView.findViewHolderForAdapterPosition(i);
                 if (vh instanceof PageViewHolder) {
-                    ((PageViewHolder) vh).ivPdfPage.setSaveScale(this.globalZoomScale);
+                    ((PageViewHolder) vh).ivPdfPage.setSaveScaleQuiet(this.globalZoomScale);
                 }
             }
         }
@@ -152,7 +152,7 @@ public class PdfPageAdapter extends RecyclerView.Adapter<PdfPageAdapter.PageView
 
         holder.ivPdfPage.setOnMatrixChangedListener((matrix, scale) -> holder.drawingCanvas.setDrawMatrix(matrix));
 
-        holder.ivPdfPage.setSaveScale(globalZoomScale);
+        holder.ivPdfPage.setSaveScaleQuiet(globalZoomScale);
         holder.ivPdfPage.setOnZoomScaleChangeListener(newScale -> {
             if (this.globalZoomScale != newScale) {
                 this.globalZoomScale = newScale;

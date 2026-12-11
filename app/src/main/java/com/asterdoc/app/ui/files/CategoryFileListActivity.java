@@ -25,6 +25,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.asterdoc.app.R;
+import com.asterdoc.app.ads.AdManager;
 import com.asterdoc.app.data.DocumentItem;
 import com.asterdoc.app.data.DocumentRepository;
 import com.asterdoc.app.pdf.PdfProcessor;
@@ -34,6 +35,7 @@ import com.asterdoc.app.ui.viewer.ExcelViewerActivity;
 import com.asterdoc.app.ui.viewer.PdfViewerActivity;
 import com.asterdoc.app.util.BrandedToast;
 import com.asterdoc.app.util.LocaleHelper;
+import com.google.android.gms.ads.AdView;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -57,6 +59,7 @@ public class CategoryFileListActivity extends AppCompatActivity implements Docum
     private String categoryType = "ALL";
     private List<DocumentItem> currentCategoryItems = new ArrayList<>();
     private int currentSortType = 0; // 0 = Date desc, 1 = Name asc, 2 = Size desc
+    private AdView bannerAdView;
 
     @Override
     protected void attachBaseContext(Context newBase) {
@@ -87,12 +90,21 @@ public class CategoryFileListActivity extends AppCompatActivity implements Docum
 
         initViews();
         loadCategoryDocuments();
+
+        bannerAdView = AdManager.loadBannerAd(this, findViewById(R.id.adContainer));
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        AdManager.pauseAd(bannerAdView);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         loadCategoryDocuments();
+        AdManager.resumeAd(bannerAdView);
     }
 
     private void initViews() {
@@ -311,7 +323,7 @@ public class CategoryFileListActivity extends AppCompatActivity implements Docum
             case "TXT":
                 for (DocumentItem item : all) {
                     String name = item.getName() != null ? item.getName().toLowerCase() : "";
-                    if ("TXT".equalsIgnoreCase(item.getType()) || name.endsWith(".txt") || name.endsWith(".log") || name.endsWith(".md")) {
+                    if ("TXT".equalsIgnoreCase(item.getType()) || name.endsWith(".txt") || name.endsWith(".html") || name.endsWith(".htm") || name.endsWith(".log") || name.endsWith(".md") || name.endsWith(".json") || name.endsWith(".xml")) {
                         currentCategoryItems.add(item);
                     }
                 }
@@ -591,32 +603,9 @@ public class CategoryFileListActivity extends AppCompatActivity implements Docum
             return;
         }
 
-        if (name.endsWith(".docx") || name.endsWith(".doc") || name.endsWith(".rtf") || name.endsWith(".odt") ||
-            name.endsWith(".txt") || name.endsWith(".log") || name.endsWith(".json") || name.endsWith(".xml") || name.endsWith(".md") || name.endsWith(".html")) {
-            BrandedToast.show(this, getString(R.string.msg_prep_doc_view));
-            final File targetFile = file;
-            Executors.newSingleThreadExecutor().execute(() -> {
-                File viewableFile = targetFile;
-                try {
-                    if (name.endsWith(".docx") || name.endsWith(".doc") || name.endsWith(".rtf") || name.endsWith(".odt")) {
-                        viewableFile = PdfProcessor.wordToPdf(this, targetFile, targetFile.getName().replaceFirst("\\.[^.]+$", "") + "_view.pdf");
-                    } else {
-                        viewableFile = PdfProcessor.textToPdf(this, targetFile, targetFile.getName().replaceFirst("\\.[^.]+$", "") + "_view.pdf");
-                    }
-                } catch (Exception ignored) {}
-
-                final File finalViewable = viewableFile;
-                runOnUiThread(() -> {
-                    Intent intent = new Intent(this, PdfViewerActivity.class);
-                    intent.putExtra("FILE_PATH", finalViewable.getAbsolutePath());
-                    startActivity(intent);
-                });
-            });
-        } else {
-            Intent intent = new Intent(this, PdfViewerActivity.class);
-            intent.putExtra("FILE_PATH", file.getAbsolutePath());
-            startActivity(intent);
-        }
+        Intent intent = new Intent(this, PdfViewerActivity.class);
+        intent.putExtra("FILE_PATH", file.getAbsolutePath());
+        startActivity(intent);
     }
 
     private void shareDocument(DocumentItem item) {
@@ -704,6 +693,10 @@ public class CategoryFileListActivity extends AppCompatActivity implements Docum
 
     @Override
     protected void onDestroy() {
+        if (bannerAdView != null) {
+            AdManager.destroyAd(bannerAdView);
+            bannerAdView = null;
+        }
         super.onDestroy();
         if (repository != null) {
             repository.removeListener(this::loadCategoryDocuments);

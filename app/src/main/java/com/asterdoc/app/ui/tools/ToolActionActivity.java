@@ -30,12 +30,14 @@ import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 
 import com.asterdoc.app.R;
+import com.asterdoc.app.ads.AdManager;
 import com.asterdoc.app.data.DocumentItem;
 import com.asterdoc.app.data.DocumentRepository;
 import com.asterdoc.app.pdf.PdfProcessor;
 import com.asterdoc.app.ui.viewer.PdfViewerActivity;
 import com.asterdoc.app.util.BrandedToast;
 import com.asterdoc.app.util.LocaleHelper;
+import com.google.android.gms.ads.AdView;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 
@@ -52,6 +54,7 @@ public class ToolActionActivity extends AppCompatActivity {
 
     private String toolType;
     private String toolTitle;
+    private AdView bannerAdView;
 
     private MaterialToolbar toolbar;
     private TextView tvToolDescTitle;
@@ -293,6 +296,8 @@ public class ToolActionActivity extends AppCompatActivity {
                 updateSelectedFilesUI();
             }
         }
+
+        bannerAdView = AdManager.loadBannerAd(this, findViewById(R.id.adContainer));
     }
 
     private void setupToolUI() {
@@ -543,7 +548,23 @@ public class ToolActionActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onPause() {
+        super.onPause();
+        AdManager.pauseAd(bannerAdView);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        AdManager.resumeAd(bannerAdView);
+    }
+
+    @Override
     protected void onDestroy() {
+        if (bannerAdView != null) {
+            AdManager.destroyAd(bannerAdView);
+            bannerAdView = null;
+        }
         super.onDestroy();
         executor.shutdown();
     }
