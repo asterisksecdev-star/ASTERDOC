@@ -21,6 +21,11 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.ASTERDOC">
 
+        <!-- Google AdMob Application ID -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${admob_app_id}" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -84,7 +89,7 @@
                 <data android:mimeType="text/pdf" />
             </intent-filter>
 
-            <!-- Word, Text Files -->
+            <!-- Word, Text, HTML Files -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <action android:name="android.intent.action.EDIT" />
@@ -95,6 +100,8 @@
                 <data android:mimeType="application/vnd.openxmlformats-officedocument.wordprocessingml.document" />
                 <data android:mimeType="application/msword" />
                 <data android:mimeType="text/plain" />
+                <data android:mimeType="text/html" />
+                <data android:mimeType="application/xhtml+xml" />
                 <data android:mimeType="text/rtf" />
                 <data android:mimeType="application/rtf" />
             </intent-filter>

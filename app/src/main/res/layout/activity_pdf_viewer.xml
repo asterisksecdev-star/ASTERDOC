@@ -189,6 +189,14 @@
             android:clipToPadding="false"
             android:paddingVertical="4dp" />
 
+        <!-- AdMob Banner Ad Container -->
+        <FrameLayout
+            android:id="@+id/adContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:visibility="gone" />
+
     </LinearLayout>
 
     <!-- Floating Scroll Stick Pill (Right Edge - Matching Screenshot 2) -->

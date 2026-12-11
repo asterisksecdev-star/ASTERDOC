@@ -74,7 +74,7 @@ public class AsterineStorageManager {
             folder = SubFolder.WORD;
         } else if (lowerName.endsWith(".xlsx") || lowerName.endsWith(".xls") || lowerName.endsWith(".csv") || (operationType != null && operationType.equalsIgnoreCase("EXCEL"))) {
             folder = SubFolder.EXCEL;
-        } else if (lowerName.endsWith(".txt") || lowerName.endsWith(".log") || lowerName.endsWith(".md") || lowerName.endsWith(".xml") || lowerName.endsWith(".json") || (operationType != null && operationType.equalsIgnoreCase("TXT"))) {
+        } else if (lowerName.endsWith(".txt") || lowerName.endsWith(".html") || lowerName.endsWith(".htm") || lowerName.endsWith(".log") || lowerName.endsWith(".md") || lowerName.endsWith(".xml") || lowerName.endsWith(".json") || (operationType != null && operationType.equalsIgnoreCase("TXT"))) {
             folder = SubFolder.TEXT;
         } else if (operationType != null) {
             String op = operationType.toUpperCase();

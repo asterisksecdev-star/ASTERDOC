@@ -301,4 +301,13 @@
     <string name="file_not_found_title">File Not Found</string>
     <string name="file_not_found_msg">File \"%1$s\" was not found on device storage.</string>
     <string name="msg_document_deleted">Document removed from app</string>
+
+    <!-- AdMob Configuration -->
+    <!-- Publisher ID: pub-7236999981709225 -->
+    <!-- Test App ID used during development: ca-app-pub-3940256099942544~3347511713 -->
+    <!-- Awaiting user's real AdMob App ID before final production App ID configuration -->
+    <string name="admob_app_id">ca-app-pub-3940256099942544~3347511713</string>
+
+    <!-- Real Production Banner Ad Unit ID -->
+    <string name="admob_banner_ad_unit_id">ca-app-pub-7236999981709225/4952452425</string>
 </resources>

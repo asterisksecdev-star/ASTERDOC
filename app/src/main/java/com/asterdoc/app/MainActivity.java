@@ -15,6 +15,7 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 
+import com.asterdoc.app.ads.AdManager;
 import com.asterdoc.app.auth.AppLockService;
 import com.asterdoc.app.data.AsterineStorageManager;
 import com.asterdoc.app.data.DocumentItem;
@@ -26,6 +27,7 @@ import com.asterdoc.app.ui.settings.SettingsFragment;
 import com.asterdoc.app.ui.viewer.ExcelViewerActivity;
 import com.asterdoc.app.ui.viewer.PdfViewerActivity;
 import com.asterdoc.app.util.LocaleHelper;
+import com.google.android.gms.ads.AdView;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import java.io.File;
@@ -39,6 +41,7 @@ public class MainActivity extends AppCompatActivity {
     private Fragment filesFragment;
     private Fragment settingsFragment;
     private Fragment activeFragment;
+    private AdView bannerAdView;
 
     @Override
     protected void attachBaseContext(Context newBase) {
@@ -120,9 +123,32 @@ public class MainActivity extends AppCompatActivity {
             return targetFragment != null;
         });
 
+        bannerAdView = AdManager.loadBannerAd(this, findViewById(R.id.adContainer));
+
         showPrivacyPolicyDialogIfNeeded(this);
 
         handleIncomingIntent(getIntent());
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        AdManager.pauseAd(bannerAdView);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        AdManager.resumeAd(bannerAdView);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (bannerAdView != null) {
+            AdManager.destroyAd(bannerAdView);
+            bannerAdView = null;
+        }
+        super.onDestroy();
     }
 
     @Override
@@ -157,7 +183,7 @@ public class MainActivity extends AppCompatActivity {
                         type = "WORD";
                     } else if (lower.endsWith(".xlsx") || lower.endsWith(".xls") || lower.endsWith(".csv")) {
                         type = "EXCEL";
-                    } else if (lower.endsWith(".txt") || lower.endsWith(".log") || lower.endsWith(".md") || lower.endsWith(".xml") || lower.endsWith(".json")) {
+                    } else if (lower.endsWith(".txt") || lower.endsWith(".html") || lower.endsWith(".htm") || lower.endsWith(".log") || lower.endsWith(".md") || lower.endsWith(".xml") || lower.endsWith(".json")) {
                         type = "TXT";
                     }
                     final String docType = type;

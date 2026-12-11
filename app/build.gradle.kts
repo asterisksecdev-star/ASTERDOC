@@ -15,7 +15,7 @@ android {
         applicationId = "com.asterdoc.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 26
+        versionCode = 28
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -33,9 +33,13 @@ android {
 
 
     buildTypes {
+        debug {
+            manifestPlaceholders["admob_app_id"] = "ca-app-pub-3940256099942544~3347511713"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            manifestPlaceholders["admob_app_id"] = "ca-app-pub-7236999981709225~1396350799"
 
             ndk {
                 debugSymbolLevel = "SYMBOL_TABLE"
@@ -82,6 +86,7 @@ dependencies {
     implementation(libs.camerax.lifecycle)
     implementation(libs.camerax.view)
     implementation(libs.mlkit.text.recognition)
+    implementation(libs.play.services.ads)
 
     implementation("org.apache.poi:poi:3.17")
     implementation("org.apache.poi:poi-ooxml:3.17")

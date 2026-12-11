@@ -21,12 +21,14 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.asterdoc.app.R;
+import com.asterdoc.app.ads.AdManager;
 import com.asterdoc.app.data.DocumentItem;
 import com.asterdoc.app.data.DocumentRepository;
 import com.asterdoc.app.pdf.PdfProcessor;
 import com.asterdoc.app.ui.viewer.PdfViewerActivity;
 import com.asterdoc.app.util.BrandedToast;
 import com.asterdoc.app.util.LocaleHelper;
+import com.google.android.gms.ads.AdView;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 
@@ -48,6 +50,7 @@ public class PdfArrangerActivity extends AppCompatActivity implements PdfArrange
     private PdfArrangerAdapter adapter;
     private RecyclerView rvArrangerPages;
     private ItemTouchHelper touchHelper;
+    private AdView bannerAdView;
 
     private final ActivityResultLauncher<Intent> filePickerLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
@@ -116,6 +119,8 @@ public class PdfArrangerActivity extends AppCompatActivity implements PdfArrange
 
         btnAddMorePdf.setOnClickListener(v -> openFilePicker());
         btnSaveArrangedPdf.setOnClickListener(v -> saveArrangedPdf());
+
+        bannerAdView = AdManager.loadBannerAd(this, findViewById(R.id.adContainer));
 
         openFilePicker();
     }
@@ -270,6 +275,27 @@ public class PdfArrangerActivity extends AppCompatActivity implements PdfArrange
     @Override
     public void onItemMoved(int fromPosition, int toPosition) {
         // Handled by adapter
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        AdManager.pauseAd(bannerAdView);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        AdManager.resumeAd(bannerAdView);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (bannerAdView != null) {
+            AdManager.destroyAd(bannerAdView);
+            bannerAdView = null;
+        }
+        super.onDestroy();
     }
 
     @Override

@@ -32,6 +32,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.asterdoc.app.R;
+import com.asterdoc.app.ads.AdManager;
 import com.asterdoc.app.util.BrandedToast;
 import com.asterdoc.app.data.AsterineStorageManager;
 import com.asterdoc.app.data.DocumentItem;
@@ -40,6 +41,7 @@ import com.asterdoc.app.pdf.PdfProcessor;
 import com.asterdoc.app.ui.tools.ToolActionActivity;
 import com.asterdoc.app.ui.tools.sign.SignPdfActivity;
 import com.asterdoc.app.util.LocaleHelper;
+import com.google.android.gms.ads.AdView;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
@@ -71,6 +73,7 @@ public class PdfViewerActivity extends AppCompatActivity implements PdfPageAdapt
 
     private File pdfFile;
     private RecyclerView rvPdfPages;
+    private AdView bannerAdView;
     private PdfPageAdapter pageAdapter;
     private LinearLayoutManager layoutManager;
 
@@ -98,6 +101,9 @@ public class PdfViewerActivity extends AppCompatActivity implements PdfPageAdapt
 
     private File sourceWordFile = null;
     private String sourceExtension = ".pdf";
+
+    private final androidx.recyclerview.widget.PagerSnapHelper snapHelper = new androidx.recyclerview.widget.PagerSnapHelper();
+    private boolean isSinglePageSnapEnabled = true;
 
     private boolean isUiVisible = true;
     private boolean isEditMode = false;
@@ -165,7 +171,33 @@ public class PdfViewerActivity extends AppCompatActivity implements PdfPageAdapt
         } else {
             Toast.makeText(this, "File not found.", Toast.LENGTH_SHORT).show();
             finish();
+            return;
         }
+
+        bannerAdView = AdManager.loadBannerAd(this, findViewById(R.id.adContainer), () -> {
+            View adContainer = findViewById(R.id.adContainer);
+            if (adContainer != null) {
+                int adHeight = adContainer.getHeight();
+                if (adHeight <= 0) {
+                    adHeight = (int) (50 * getResources().getDisplayMetrics().density);
+                }
+                if (layoutPageCounterPill != null && layoutPageCounterPill.getLayoutParams() instanceof android.view.ViewGroup.MarginLayoutParams) {
+                    android.view.ViewGroup.MarginLayoutParams lp = (android.view.ViewGroup.MarginLayoutParams) layoutPageCounterPill.getLayoutParams();
+                    lp.bottomMargin = (int) (24 * getResources().getDisplayMetrics().density) + adHeight;
+                    layoutPageCounterPill.setLayoutParams(lp);
+                }
+                if (fabEditDocument != null && fabEditDocument.getLayoutParams() instanceof android.view.ViewGroup.MarginLayoutParams) {
+                    android.view.ViewGroup.MarginLayoutParams lp = (android.view.ViewGroup.MarginLayoutParams) fabEditDocument.getLayoutParams();
+                    lp.bottomMargin = (int) (24 * getResources().getDisplayMetrics().density) + adHeight;
+                    fabEditDocument.setLayoutParams(lp);
+                }
+                if (fabToggleTools != null && fabToggleTools.getLayoutParams() instanceof android.view.ViewGroup.MarginLayoutParams) {
+                    android.view.ViewGroup.MarginLayoutParams lp = (android.view.ViewGroup.MarginLayoutParams) fabToggleTools.getLayoutParams();
+                    lp.bottomMargin = (int) (24 * getResources().getDisplayMetrics().density) + adHeight;
+                    fabToggleTools.setLayoutParams(lp);
+                }
+            }
+        });
     }
 
     private void showFloatingControlsAndResetTimer() {
@@ -273,7 +305,14 @@ public class PdfViewerActivity extends AppCompatActivity implements PdfPageAdapt
                     );
                 } else if (name.endsWith(".pptx") || name.endsWith(".ppt") || name.endsWith(".pps") || name.endsWith(".odp") || name.endsWith(".ppsx")) {
                     throw new IllegalArgumentException("PowerPoint files are currently not supported by Asterine.");
-                } else if (name.endsWith(".txt") || name.endsWith(".log") || name.endsWith(".json") || name.endsWith(".xml") || name.endsWith(".md") || name.endsWith(".html")) {
+                } else if (name.endsWith(".html") || name.endsWith(".htm")) {
+                    sourceWordFile = workingFile;
+                    processed = PdfProcessor.wordToPdf(
+                            this,
+                            workingFile,
+                            originalDisplayName.replaceFirst("\\.[^.]+$", "") + "_view.pdf"
+                    );
+                } else if (name.endsWith(".txt") || name.endsWith(".log") || name.endsWith(".json") || name.endsWith(".xml") || name.endsWith(".md")) {
                     processed = PdfProcessor.textToPdf(this, workingFile, originalDisplayName.replaceFirst("\\.[^.]+$", "") + "_view.pdf");
                 }
 
@@ -289,7 +328,7 @@ public class PdfViewerActivity extends AppCompatActivity implements PdfPageAdapt
                             docType = "WORD";
                         } else if (lower.endsWith(".xlsx") || lower.endsWith(".xls") || lower.endsWith(".csv")) {
                             docType = "EXCEL";
-                        } else if (lower.endsWith(".txt") || lower.endsWith(".log") || lower.endsWith(".md") || lower.endsWith(".xml") || lower.endsWith(".json")) {
+                        } else if (lower.endsWith(".txt") || lower.endsWith(".html") || lower.endsWith(".htm") || lower.endsWith(".log") || lower.endsWith(".md") || lower.endsWith(".xml") || lower.endsWith(".json")) {
                             docType = "TXT";
                         }
 
@@ -424,16 +463,49 @@ public class PdfViewerActivity extends AppCompatActivity implements PdfPageAdapt
         return ext.contains("doc") || ext.contains("odt") || ext.contains("rtf") || ext.contains("dot") || ext.contains("xml") || ext.contains("html");
     }
 
+    private void toggleSinglePageSnapMode() {
+        isSinglePageSnapEnabled = !isSinglePageSnapEnabled;
+        if (isSinglePageSnapEnabled) {
+            try {
+                snapHelper.attachToRecyclerView(rvPdfPages);
+            } catch (Exception ignored) {}
+            BrandedToast.show(this, "Single Page Mode (Snap Enabled)");
+        } else {
+            try {
+                snapHelper.attachToRecyclerView(null);
+            } catch (Exception ignored) {}
+            BrandedToast.show(this, "Continuous Scroll Mode");
+        }
+    }
+
+    private void toggleNightMode() {
+        if (pageAdapter != null) {
+            boolean current = pageAdapter.isInvertColors();
+            pageAdapter.setInvertColors(!current);
+            BrandedToast.show(this, !current ? "Night Mode Activated" : "Day Mode Activated");
+        }
+    }
+
+    private void resetGlobalZoom() {
+        if (pageAdapter != null) {
+            pageAdapter.setGlobalZoomScale(1.0f);
+            BrandedToast.show(this, "Zoom reset to 100%");
+        }
+    }
+
     private void showPopupMenu(View view) {
         androidx.appcompat.widget.PopupMenu popup = new androidx.appcompat.widget.PopupMenu(this, view);
         popup.getMenu().add(0, 101, 0, "Go to Page");
         popup.getMenu().add(0, 102, 1, "Page Overview");
+        popup.getMenu().add(0, 105, 2, isSinglePageSnapEnabled ? "Continuous Scroll Mode" : "Single Page Snap Mode");
+        popup.getMenu().add(0, 106, 3, pageAdapter != null && pageAdapter.isInvertColors() ? "Day Mode" : "Night Mode");
+        popup.getMenu().add(0, 107, 4, "Reset Zoom (100%)");
 
         if (isWordDocument()) {
-            popup.getMenu().add(0, 103, 2, "Convert to PDF");
+            popup.getMenu().add(0, 103, 5, "Convert to PDF");
         }
 
-        popup.getMenu().add(0, 104, 3, "Sign PDF");
+        popup.getMenu().add(0, 104, 6, "Sign PDF");
 
         popup.setOnMenuItemClickListener(item -> {
             int id = item.getItemId();
@@ -448,6 +520,15 @@ public class PdfViewerActivity extends AppCompatActivity implements PdfPageAdapt
                 return true;
             } else if (id == 104) {
                 openToolForCurrentDoc("SIGN", "Sign PDF");
+                return true;
+            } else if (id == 105) {
+                toggleSinglePageSnapMode();
+                return true;
+            } else if (id == 106) {
+                toggleNightMode();
+                return true;
+            } else if (id == 107) {
+                resetGlobalZoom();
                 return true;
             }
             return false;
@@ -501,6 +582,11 @@ public class PdfViewerActivity extends AppCompatActivity implements PdfPageAdapt
     private void setupReaderView() {
         layoutManager = new LinearLayoutManager(this);
         rvPdfPages.setLayoutManager(layoutManager);
+        if (isSinglePageSnapEnabled) {
+            try {
+                snapHelper.attachToRecyclerView(rvPdfPages);
+            } catch (Exception ignored) {}
+        }
 
         pageAdapter = new PdfPageAdapter(pdfFile, this);
         rvPdfPages.setAdapter(pageAdapter);
@@ -1015,7 +1101,23 @@ public class PdfViewerActivity extends AppCompatActivity implements PdfPageAdapt
     }
 
     @Override
+    protected void onPause() {
+        super.onPause();
+        AdManager.pauseAd(bannerAdView);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        AdManager.resumeAd(bannerAdView);
+    }
+
+    @Override
     protected void onDestroy() {
+        if (bannerAdView != null) {
+            AdManager.destroyAd(bannerAdView);
+            bannerAdView = null;
+        }
         super.onDestroy();
         floatingControlsHandler.removeCallbacksAndMessages(null);
         handler.removeCallbacksAndMessages(null);

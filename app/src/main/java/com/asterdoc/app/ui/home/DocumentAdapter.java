@@ -186,7 +186,7 @@ public class DocumentAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
             iconRes = R.drawable.ic_cat_word;
         } else if (type != null && (type.equalsIgnoreCase("EXCEL") || name.endsWith(".xlsx") || name.endsWith(".xls") || name.endsWith(".csv"))) {
             iconRes = R.drawable.ic_cat_excel;
-        } else if (type != null && type.equalsIgnoreCase("TXT") || name.endsWith(".txt") || name.endsWith(".log") || name.endsWith(".md")) {
+        } else if (type != null && type.equalsIgnoreCase("TXT") || name.endsWith(".txt") || name.endsWith(".html") || name.endsWith(".htm") || name.endsWith(".log") || name.endsWith(".md") || name.endsWith(".xml") || name.endsWith(".json")) {
             iconRes = R.drawable.ic_cat_txt;
         } else {
             iconRes = R.drawable.ic_cat_pdf;

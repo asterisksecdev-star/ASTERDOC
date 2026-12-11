@@ -1029,39 +1029,54 @@ public class PdfProcessor {
 
     public static File textToPdf(Context context, File txtFile, String outputName) throws Exception {
         File outputDir = getAsterDocsDirectory(context);
+        if (!outputDir.exists()) {
+            outputDir.mkdirs();
+        }
         File outputFile = new File(outputDir, outputName.endsWith(".pdf") ? outputName : outputName + ".pdf");
+        if (outputFile.exists()) {
+            outputFile.delete();
+        }
 
         List<String> lines = new ArrayList<>();
-        try (BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(txtFile), StandardCharsets.UTF_8))) {
-            String line;
-            while ((line = br.readLine()) != null) {
-                lines.add(line);
+        if (txtFile != null && txtFile.exists() && txtFile.length() > 0) {
+            try {
+                try (BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(txtFile), StandardCharsets.UTF_8))) {
+                    String line;
+                    while ((line = br.readLine()) != null) {
+                        lines.add(line.replace("\t", "    "));
+                    }
+                }
+            } catch (Exception e) {
+                lines.clear();
+                try (BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(txtFile), StandardCharsets.ISO_8859_1))) {
+                    String line;
+                    while ((line = br.readLine()) != null) {
+                        lines.add(line.replace("\t", "    "));
+                    }
+                } catch (Exception ex) {
+                    lines.clear();
+                    lines.add("[Error reading text file: " + txtFile.getName() + "]");
+                }
             }
-        } catch (Exception e) {
-            throw new IOException("Unable to read the text document.", e);
+        }
+
+        if (!lines.isEmpty()) {
+            String first = lines.get(0);
+            if (first != null && first.startsWith("\uFEFF")) {
+                lines.set(0, first.substring(1));
+            }
         }
 
         if (lines.isEmpty()) {
-            throw new IOException("The text document is empty.");
+            lines.add("[Empty Text Document]");
         }
 
         PdfDocument pdfDocument = new PdfDocument();
-
-        Paint titlePaint = new Paint();
-        titlePaint.setColor(0xFF1A73E8);
-        titlePaint.setTextSize(20f);
-        titlePaint.setFakeBoldText(true);
-        titlePaint.setAntiAlias(true);
 
         Paint textPaint = new Paint();
         textPaint.setColor(0xFF202124);
         textPaint.setTextSize(13.5f);
         textPaint.setAntiAlias(true);
-
-        Paint footerPaint = new Paint();
-        footerPaint.setColor(0xFF757575);
-        footerPaint.setTextSize(10.5f);
-        footerPaint.setAntiAlias(true);
 
         int pageWidth = 595;
         int pageHeight = 842;
@@ -1070,7 +1085,7 @@ public class PdfProcessor {
 
         List<String> wrappedLines = new ArrayList<>();
         for (String rawLine : lines) {
-            if (rawLine.trim().isEmpty()) {
+            if (rawLine == null || rawLine.trim().isEmpty()) {
                 wrappedLines.add("");
                 continue;
             }
@@ -1078,18 +1093,25 @@ public class PdfProcessor {
             int length = rawLine.length();
             while (start < length) {
                 int count = textPaint.breakText(rawLine, start, length, true, printableWidth, null);
-                if (count <= 0) break;
-                int end = start + count;
+                if (count <= 0) {
+                    count = 1;
+                }
+                int end = Math.min(length, start + count);
                 if (end < length && rawLine.charAt(end) != ' ') {
                     int lastSpace = rawLine.lastIndexOf(' ', end);
                     if (lastSpace > start) {
                         count = lastSpace - start;
+                        end = Math.min(length, start + count);
                     }
                 }
-                wrappedLines.add(rawLine.substring(start, start + count).trim());
-                start += count;
+                wrappedLines.add(rawLine.substring(start, end).trim());
+                start = end;
                 while (start < length && rawLine.charAt(start) == ' ') start++;
             }
+        }
+
+        if (wrappedLines.isEmpty()) {
+            wrappedLines.add("[Empty Text Document]");
         }
 
         int pageNum = 1;
@@ -1100,14 +1122,11 @@ public class PdfProcessor {
         int y = 50;
         for (String line : wrappedLines) {
             if (y > pageHeight - 60) {
-
                 pdfDocument.finishPage(page);
-
                 pageInfo = new PdfDocument.PageInfo.Builder(pageWidth, pageHeight, pageNum++).create();
                 page = pdfDocument.startPage(pageInfo);
                 canvas = page.getCanvas();
-
-                y = 70;
+                y = 50;
             }
 
             if (line.isEmpty()) {
@@ -1118,12 +1137,16 @@ public class PdfProcessor {
             }
         }
 
-
         pdfDocument.finishPage(page);
 
-        FileOutputStream fos = new FileOutputStream(outputFile);
-        pdfDocument.writeTo(fos);
-        fos.close();
+        try (FileOutputStream fos = new FileOutputStream(outputFile)) {
+            pdfDocument.writeTo(fos);
+        } catch (Exception e) {
+            outputFile = new File(context.getCacheDir(), outputName.endsWith(".pdf") ? outputName : outputName + ".pdf");
+            try (FileOutputStream fos = new FileOutputStream(outputFile)) {
+                pdfDocument.writeTo(fos);
+            }
+        }
         pdfDocument.close();
 
         return outputFile;

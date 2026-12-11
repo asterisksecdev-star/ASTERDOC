@@ -514,25 +514,145 @@ public final class OfficeWordRenderer {
 
     private static File convertHtmlToPdf(File htmlFile, File outputPdf) throws Exception {
         List<WordElement> elements = new ArrayList<>();
-        try (BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(htmlFile), StandardCharsets.UTF_8))) {
-            StringBuilder sb = new StringBuilder();
-            String line;
-            while ((line = br.readLine()) != null) sb.append(line);
-            String html = sb.toString().replaceAll("<[^>]*>", "\n");
-            String[] lines = html.split("\n");
-            for (String l : lines) {
-                String trimmed = l.trim();
-                if (isCleanTextNode(trimmed)) {
-                    elements.add(new WordElement(decodeXmlEntities(trimmed)));
-                }
+        StringBuilder rawSb = new StringBuilder();
+        try {
+            try (BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(htmlFile), StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = br.readLine()) != null) rawSb.append(line).append("\n");
             }
         } catch (Exception e) {
-            throw new Exception("Unable to parse HTML document: " + e.getMessage());
+            rawSb.setLength(0);
+            try (BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(htmlFile), StandardCharsets.ISO_8859_1))) {
+                String line;
+                while ((line = br.readLine()) != null) rawSb.append(line).append("\n");
+            } catch (Exception ignored) {}
         }
+
+        String htmlRaw = rawSb.toString();
+        if (htmlRaw.startsWith("\uFEFF")) {
+            htmlRaw = htmlRaw.substring(1);
+        }
+
+        // 1. Remove style and script blocks completely
+        htmlRaw = htmlRaw.replaceAll("(?i)<style[^>]*>[\\s\\S]*?</style>", "");
+        htmlRaw = htmlRaw.replaceAll("(?i)<script[^>]*>[\\s\\S]*?</script>", "");
+
+        // 2. Extract HTML tables
+        List<String> tableBlocks = new ArrayList<>();
+        int tableIdx = 0;
+        String htmlPlaceholder = htmlRaw;
+        while (true) {
+            int start = htmlPlaceholder.toLowerCase(Locale.ROOT).indexOf("<table", tableIdx);
+            if (start == -1) break;
+            int end = htmlPlaceholder.toLowerCase(Locale.ROOT).indexOf("</table>", start);
+            if (end == -1) break;
+            end += 8;
+            String tableHtml = htmlPlaceholder.substring(start, end);
+            tableBlocks.add(tableHtml);
+            htmlPlaceholder = htmlPlaceholder.substring(0, start) + "\n[[HTML_TABLE_" + (tableBlocks.size() - 1) + "]]\n" + htmlPlaceholder.substring(end);
+            tableIdx = start + 20;
+        }
+
+        // 3. Process Non-table HTML structural tags
+        htmlPlaceholder = htmlPlaceholder.replaceAll("(?i)<h[1-3][^>]*>", "\nQuestion: ");
+        htmlPlaceholder = htmlPlaceholder.replaceAll("(?i)</h[1-3]>", "\n");
+        htmlPlaceholder = htmlPlaceholder.replaceAll("(?i)<h[4-6][^>]*>", "\nSection: ");
+        htmlPlaceholder = htmlPlaceholder.replaceAll("(?i)</h[4-6]>", "\n");
+        htmlPlaceholder = htmlPlaceholder.replaceAll("(?i)<li[^>]*>", "\n• ");
+        htmlPlaceholder = htmlPlaceholder.replaceAll("(?i)</li>", "");
+        htmlPlaceholder = htmlPlaceholder.replaceAll("(?i)<br\\s*/?>", "\n");
+        htmlPlaceholder = htmlPlaceholder.replaceAll("(?i)<p[^>]*>", "\n");
+        htmlPlaceholder = htmlPlaceholder.replaceAll("(?i)</p>", "\n");
+        htmlPlaceholder = htmlPlaceholder.replaceAll("(?i)<div[^>]*>", "\n");
+        htmlPlaceholder = htmlPlaceholder.replaceAll("(?i)</div>", "\n");
+        htmlPlaceholder = htmlPlaceholder.replaceAll("(?i)<tr[^>]*>", "\n");
+        htmlPlaceholder = htmlPlaceholder.replaceAll("(?i)<hr\\s*/?>", "\n----------------------------------------\n");
+
+        String[] blocks = htmlPlaceholder.split("\n");
+        for (String block : blocks) {
+            String trimmed = block.trim();
+            if (trimmed.isEmpty()) continue;
+
+            if (trimmed.startsWith("[[HTML_TABLE_") && trimmed.endsWith("]]")) {
+                try {
+                    int tIndex = Integer.parseInt(trimmed.replace("[[HTML_TABLE_", "").replace("]]", ""));
+                    if (tIndex >= 0 && tIndex < tableBlocks.size()) {
+                        WordTable wordTable = parseHtmlTable(tableBlocks.get(tIndex));
+                        if (wordTable != null && !wordTable.rows.isEmpty()) {
+                            elements.add(new WordElement(wordTable));
+                            continue;
+                        }
+                    }
+                } catch (Exception ignored) {}
+            }
+
+            // Strip remaining inline tags and decode entities
+            String cleanText = android.text.Html.fromHtml(trimmed, android.text.Html.FROM_HTML_MODE_LEGACY).toString().trim();
+            if (!cleanText.isEmpty() && isCleanTextNode(cleanText)) {
+                elements.add(new WordElement(cleanText));
+            }
+        }
+
         if (elements.isEmpty()) {
             elements.add(new WordElement(htmlFile.getName()));
         }
         return renderElementsToPdf(elements, outputPdf);
+    }
+
+    private static WordTable parseHtmlTable(String tableHtml) {
+        try {
+            WordTable wordTable = new WordTable();
+            int trIdx = 0;
+            while (true) {
+                int trStart = tableHtml.toLowerCase(Locale.ROOT).indexOf("<tr", trIdx);
+                if (trStart == -1) break;
+                int trEnd = tableHtml.toLowerCase(Locale.ROOT).indexOf("</tr>", trStart);
+                if (trEnd == -1) break;
+                String trContent = tableHtml.substring(trStart, trEnd + 5);
+                trIdx = trEnd + 5;
+
+                List<WordTableCell> rowCells = new ArrayList<>();
+                int cellIdx = 0;
+                while (true) {
+                    int thStart = trContent.toLowerCase(Locale.ROOT).indexOf("<th", cellIdx);
+                    int tdStart = trContent.toLowerCase(Locale.ROOT).indexOf("<td", cellIdx);
+
+                    if (thStart == -1 && tdStart == -1) break;
+
+                    boolean isHeader = false;
+                    int start = -1;
+                    int tagEnd = -1;
+                    if (thStart != -1 && (tdStart == -1 || thStart < tdStart)) {
+                        isHeader = true;
+                        start = thStart;
+                        tagEnd = trContent.toLowerCase(Locale.ROOT).indexOf("</th>", start);
+                    } else {
+                        start = tdStart;
+                        tagEnd = trContent.toLowerCase(Locale.ROOT).indexOf("</td>", start);
+                    }
+                    if (tagEnd == -1) break;
+
+                    int closeTag = trContent.indexOf(">", start);
+                    if (closeTag == -1 || closeTag > tagEnd) break;
+
+                    String cellHtml = trContent.substring(closeTag + 1, tagEnd);
+                    String cellText = android.text.Html.fromHtml(cellHtml, android.text.Html.FROM_HTML_MODE_LEGACY).toString().trim();
+
+                    int bgColor = isHeader ? 0xFFE8ECEF : 0xFFFFFFFF;
+                    int borderColor = 0xFFCCCCCC;
+                    rowCells.add(new WordTableCell(cellText, 1, bgColor, borderColor));
+
+                    cellIdx = tagEnd + 5;
+                }
+
+                if (!rowCells.isEmpty()) {
+                    wordTable.rows.add(rowCells);
+                }
+            }
+            return wordTable;
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     private static File convertXmlWordToPdf(File xmlFile, File outputPdf) throws Exception {

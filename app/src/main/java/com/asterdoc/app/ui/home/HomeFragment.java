@@ -173,7 +173,7 @@ public class HomeFragment extends Fragment implements ToolAdapter.OnToolClickLis
                 countWord++;
             } else if ("EXCEL".equals(type) || name.endsWith(".xlsx") || name.endsWith(".xls") || name.endsWith(".csv")) {
                 countExcel++;
-            } else if ("TXT".equals(type) || name.endsWith(".txt") || name.endsWith(".log") || name.endsWith(".md")) {
+            } else if ("TXT".equals(type) || name.endsWith(".txt") || name.endsWith(".html") || name.endsWith(".htm") || name.endsWith(".log") || name.endsWith(".md")) {
                 countTxt++;
             }
         }
@@ -202,7 +202,9 @@ public class HomeFragment extends Fragment implements ToolAdapter.OnToolClickLis
                 "application/msword",
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 "application/vnd.ms-excel",
-                "text/plain"
+                "text/plain",
+                "text/html",
+                "application/xhtml+xml"
         };
         intent.putExtra(Intent.EXTRA_MIME_TYPES, mimetypes);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
@@ -240,6 +242,9 @@ public class HomeFragment extends Fragment implements ToolAdapter.OnToolClickLis
                 } else if (mimeType.contains("spreadsheet") || mimeType.contains("excel") || mimeType.contains("csv")) {
                     ext = ".xlsx";
                     prefix = "Spreadsheet_";
+                } else if (mimeType.contains("html")) {
+                    ext = ".html";
+                    prefix = "HTML_Document_";
                 } else if (mimeType.contains("text")) {
                     ext = ".txt";
                     prefix = "Text_Document_";
@@ -283,7 +288,7 @@ public class HomeFragment extends Fragment implements ToolAdapter.OnToolClickLis
                 type = "WORD";
             } else if (lower.endsWith(".xlsx") || lower.endsWith(".xls") || lower.endsWith(".csv")) {
                 type = "EXCEL";
-            } else if (lower.endsWith(".txt") || lower.endsWith(".log") || lower.endsWith(".md") || lower.endsWith(".xml") || lower.endsWith(".json")) {
+            } else if (lower.endsWith(".txt") || lower.endsWith(".html") || lower.endsWith(".htm") || lower.endsWith(".log") || lower.endsWith(".md") || lower.endsWith(".xml") || lower.endsWith(".json")) {
                 type = "TXT";
             }
 

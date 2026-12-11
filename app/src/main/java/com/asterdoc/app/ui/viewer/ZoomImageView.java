@@ -69,9 +69,33 @@ public class ZoomImageView extends AppCompatImageView implements
         this.zoomScaleChangeListener = listener;
     }
 
+    public void applyScaleToMatrix() {
+        if (viewWidth > 0 && getDrawable() != null && getDrawable().getIntrinsicWidth() > 0 && getDrawable().getIntrinsicHeight() > 0) {
+            float baseScale = (float) viewWidth / getDrawable().getIntrinsicWidth();
+            float currentScale = baseScale * saveScale;
+
+            float contentWidth = viewWidth * saveScale;
+            float pageH = (float) viewWidth * getDrawable().getIntrinsicHeight() / getDrawable().getIntrinsicWidth();
+            float contentHeight = pageH * saveScale;
+
+            float currentTransX = getMatrixTranslationX();
+            float currentTransY = getMatrixTranslationY();
+
+            currentTransX = FocalPointMath.clampTranslation(currentTransX, viewWidth, contentWidth);
+            currentTransY = FocalPointMath.clampTranslation(currentTransY, pageH, contentHeight);
+
+            matrix.reset();
+            matrix.setScale(currentScale, currentScale);
+            matrix.postTranslate(currentTransX, currentTransY);
+            updateMatrix();
+        }
+    }
+
     public void setSaveScale(float scale) {
-        if (this.saveScale != scale) {
-            this.saveScale = Math.max(minScale, Math.min(maxScale, scale));
+        float newScale = Math.max(minScale, Math.min(maxScale, scale));
+        if (this.saveScale != newScale) {
+            this.saveScale = newScale;
+            applyScaleToMatrix();
             requestLayout();
             if (zoomScaleChangeListener != null) {
                 zoomScaleChangeListener.onZoomScaleChanged(this.saveScale);
@@ -80,8 +104,10 @@ public class ZoomImageView extends AppCompatImageView implements
     }
 
     public void setSaveScaleQuiet(float scale) {
-        if (this.saveScale != scale) {
-            this.saveScale = Math.max(minScale, Math.min(maxScale, scale));
+        float newScale = Math.max(minScale, Math.min(maxScale, scale));
+        if (this.saveScale != newScale) {
+            this.saveScale = newScale;
+            applyScaleToMatrix();
             requestLayout();
         }
     }

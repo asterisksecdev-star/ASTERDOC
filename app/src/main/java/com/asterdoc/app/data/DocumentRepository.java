@@ -81,7 +81,7 @@ public class DocumentRepository {
                 if (name.endsWith(".pdf")) type = "PDF";
                 else if (name.endsWith(".docx") || name.endsWith(".doc") || name.endsWith(".rtf") || name.endsWith(".odt") || name.endsWith(".dot") || name.endsWith(".docm") || name.endsWith(".dotx") || name.endsWith(".dotm")) type = "WORD";
                 else if (name.endsWith(".xlsx") || name.endsWith(".xls") || name.endsWith(".csv")) type = "EXCEL";
-                else if (name.endsWith(".txt") || name.endsWith(".log") || name.endsWith(".md") || name.endsWith(".xml") || name.endsWith(".json")) type = "TXT";
+                else if (name.endsWith(".txt") || name.endsWith(".html") || name.endsWith(".htm") || name.endsWith(".log") || name.endsWith(".md") || name.endsWith(".xml") || name.endsWith(".json")) type = "TXT";
 
                 if (type != null) {
                     boolean exists = false;
